@@ -7,9 +7,9 @@ The editor fills the next 14 days every Monday with `/plan-fortnight`. Rota: dr_
 | Date | Writer | Pillar | Working headline | Angle | Keyword |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-28 | dr_salamander | rewind | Tomb Raider at 30: the grid that built Lara Croft | The block grid, not the heroine, made the game possible. **Published.** | tomb raider 30th anniversary |
-| 2026-11-29 | Vibrating_Captain | now-playing | Tomb Raider: Legacy of Atlantis: everything confirmed so far | One clear, sourced page: date, platforms, price, editions, what changes from 1996. Links to yesterday's piece. | tomb raider legacy of atlantis |
-| 2026-11-30 | Mister_Blister | explainers | Remaster, remake or reimagining: what's the difference? | Plain-English definitions with real examples, and why publishers choose each. | remake vs remaster |
-| 2026-12-01 | dr_salamander | rewind | Halo at 25: the shooter that gave the Xbox a reason to exist | How a game shown on a Mac became the console's lifeline. *verify dates* | halo 25th anniversary |
+| 2026-11-29 | Vibrating_Captain | now-playing | Tomb Raider: Legacy of Atlantis: what's confirmed and what isn't | Strict confirmed/unconfirmed ledger mapped to the 1996 original. Links to yesterday's piece. **Commissioned 28 Nov (launch batch).** | tomb raider legacy of atlantis |
+| 2026-11-30 | Mister_Blister | explainers | Remaster, remake or reimagining: how to tell them apart | A three-layer test run on Tomb Raider 1 and Halo: CE, and why publishers choose each. **Commissioned 28 Nov (launch batch).** | remake vs remaster |
+| 2026-12-01 | dr_salamander | rewind | Halo at 25: the Xbox's reason to exist is now on PlayStation | From Mac reveal to Xbox lifeline to PS5 remake; UK launch 14 March 2002. Dates verified 28 Nov. **Commissioned 28 Nov (launch batch).** | halo 25th anniversary |
 | 2026-12-02 | Vibrating_Captain | now-playing | The 2026 games critics can't stop talking about | Critical-consensus round-up ahead of awards season, with how we chose. *verify* | best games of 2026 |
 | 2026-12-03 | Mister_Blister | culture | Why game preservation is suddenly everyone's problem | Delisted games, dead servers and what archivists are doing about it. | video game preservation |
 | 2026-12-04 | dr_salamander | rewind | Jak and Daxter at 25: Naughty Dog's no-loading-screen trick | The streaming tech that let a PS2 world load without pauses. *verify dates* | jak and daxter anniversary |

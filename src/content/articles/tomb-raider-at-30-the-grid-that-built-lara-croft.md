@@ -65,7 +65,7 @@ The details that made the game feel expensive were often clever workarounds. Com
 
 ## What happens to the grid now
 
-The anniversary year has been busy. Aspyr's remasters of the first six games are out, and Crystal Dynamics has spent 2026 releasing collaborations from controllers to a rubber duck. The big event, though, is Tomb Raider: Legacy of Atlantis, a full reimagining of the 1996 game built in Unreal Engine 5 by Crystal Dynamics and Flying Wild Hog for Amazon Games.
+The anniversary year has been busy. Aspyr's remasters of the first six games are out, and Crystal Dynamics has spent 2026 releasing collaborations from controllers to a rubber duck. The big event, though, is [Tomb Raider: Legacy of Atlantis](/now-playing/tomb-raider-legacy-of-atlantis-whats-confirmed/), a full reimagining of the 1996 game built in Unreal Engine 5 by Crystal Dynamics and Flying Wild Hog for Amazon Games.
 
 It was meant to land in the anniversary year but has slipped to **12 February 2027**, on PlayStation 5, Xbox Series X|S, Nintendo Switch 2 and PC, according to the [PlayStation Blog](https://blog.playstation.com/2026/06/02/tomb-raider-legacy-of-atlantis-launches-feb-12-2027-on-ps5/) and [VGC](https://videogameschronicle.com/news/tomb-raider-legacy-of-atlantis-has-been-delayed-to-2027/).
 
