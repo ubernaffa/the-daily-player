@@ -1,0 +1,39 @@
+---
+import ListPage from '../../components/ListPage.astro';
+import Avatar from '../../components/Avatar.astro';
+import { WRITERS, WRITER_IDS, type WriterId } from '../../data/site';
+import { getPublished } from '../../data/articles';
+
+export function getStaticPaths() {
+  return WRITER_IDS.map((writer) => ({ params: { writer } }));
+}
+
+const id = Astro.params.writer as WriterId;
+const w = WRITERS[id];
+const articles = (await getPublished()).filter((a) => a.data.writer === id);
+---
+
+<ListPage
+  title={w.name}
+  intro={w.bio}
+  articles={articles}
+  colour={w.colour}
+  description={`${w.name}, ${w.desk} at The Daily Player. ${w.bio}`}
+  emptyText={`${w.name} has not filed yet. Their first piece is coming soon.`}
+>
+  <div slot="before-title" class="who">
+    <Avatar writer={id} size={64} />
+    <p>{w.ai ? `AI columnist, ${w.desk}` : w.desk}</p>
+  </div>
+</ListPage>
+
+<style>
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    font-family: var(--display);
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,198 @@
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource-variable/literata';
+
+:root {
+  --paper: #eef0f4;
+  --paper-deep: #e1e5ee;
+  --ink: #14182b;
+  --muted: #565c74;
+  --rule: #c9cedb;
+  --cobalt: #2a3ef0;
+  --signal: #ffd23f;
+
+  /* One colour per pillar, so colour always tells you which desk a piece is from */
+  --now: #2a3ef0;
+  --rewind: #c42a6c;
+  --culture: #0b7f70;
+  --explainers: #a85700;
+
+  --display: 'Bricolage Grotesque Variable', 'Arial Narrow', system-ui, sans-serif;
+  --serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
+
+  /* Type scale: 1.25 ratio from an 18px base */
+  --s-1: 0.889rem;
+  --s0: 1.125rem;
+  --s1: 1.406rem;
+  --s2: 1.758rem;
+  --s3: 2.197rem;
+  --s4: 2.747rem;
+  --s5: 3.433rem;
+  --s6: 4.292rem;
+
+  --wrap: 76rem;
+  --measure: 40rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--s0);
+  line-height: 1.65;
+  font-optical-sizing: auto;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--cobalt);
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.5rem 1rem;
+  font-family: var(--display);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Pillar label: a small coloured tab. The colour is the information. */
+.pillar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: var(--s-1);
+  line-height: 1;
+  text-decoration: none;
+  color: var(--pc, var(--ink));
+}
+
+.pillar::before {
+  content: '';
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* Long-form text */
+.prose {
+  max-width: var(--measure);
+  font-size: var(--s0);
+  line-height: 1.72;
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose h2 {
+  font-size: var(--s2);
+  margin-top: 2em;
+}
+
+.prose h3 {
+  font-size: var(--s1);
+  margin-top: 1.6em;
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 1.25rem;
+  border-left: 4px solid var(--pc, var(--cobalt));
+  font-style: italic;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose a {
+  color: var(--pc, var(--cobalt));
+}
+
+.prose strong {
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,90 @@
+---
+import { PILLARS, WRITERS } from '../data/site';
+import { articleUrl, formatDate, type Article } from '../data/articles';
+
+interface Props {
+  article: Article;
+  variant?: 'tile' | 'row';
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { article, variant = 'tile', headingLevel: H = 'h3' } = Astro.props;
+const { data } = article;
+const pillar = PILLARS[data.pillar];
+const writer = WRITERS[data.writer];
+const url = articleUrl(article);
+const thumb = data.hero.src.replace(/hero\.webp$/, 'hero-800.webp');
+---
+
+<article class={`card ${variant}`} style={`--pc:${pillar.colour}`}>
+  {
+    variant === 'tile' && (
+      <a href={url} class="thumb" tabindex="-1" aria-hidden="true">
+        <img src={thumb} alt="" width="800" height="450" loading="lazy" decoding="async" />
+      </a>
+    )
+  }
+  <div class="body">
+    <a class="pillar" href={`/${data.pillar}/`}>{pillar.name}</a>
+    <H class="title"><a href={url}>{data.title}</a></H>
+    {variant === 'tile' && <p class="dek">{data.standfirst}</p>}
+    <p class="meta">
+      {writer.name}, <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+    </p>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+  }
+
+  .thumb img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    width: 100%;
+    border-bottom: 5px solid var(--pc);
+  }
+
+  .tile .body {
+    padding-top: 1rem;
+  }
+
+  .title {
+    margin-top: 0.5rem;
+    font-size: var(--s1);
+    font-weight: 700;
+  }
+
+  .title a {
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    color: var(--pc);
+  }
+
+  .dek {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--s-1);
+    line-height: 1.55;
+  }
+
+  .meta {
+    margin-top: 0.6rem;
+    font-family: var(--display);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .row {
+    padding-block: 1rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .row .title {
+    font-size: var(--s0);
+    margin-top: 0.35rem;
+  }
+</style>

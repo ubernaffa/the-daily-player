@@ -1,0 +1,28 @@
+{
+  "name": "the-daily-player",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check:articles": "node scripts/check-articles.mjs",
+    "art": "node scripts/make-art.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/literata": "^5.3.0",
+    "@fontsource/bricolage-grotesque": "^5.3.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.4.13",
+    "pagefind": "^1.6.0",
+    "satori": "^0.63.2",
+    "sharp": "^0.35.5"
+  }
+}

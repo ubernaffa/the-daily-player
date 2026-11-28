@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Search" description="Search every article on The Daily Player." noindex>
+  <link slot="head" href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <div class="wrap page">
+    <h1>Search</h1>
+    <div id="search"></div>
+    <noscript><p>Search needs JavaScript. You can browse by section using the menu above.</p></noscript>
+  </div>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      const ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: true });
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    });
+  </script>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(2rem, 5vw, 4rem);
+    max-width: 52rem;
+  }
+
+  h1 {
+    font-size: var(--s5);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    margin-bottom: 1.5rem;
+  }
+
+  #search {
+    --pagefind-ui-font: var(--display);
+    --pagefind-ui-primary: var(--cobalt);
+    --pagefind-ui-text: var(--ink);
+    --pagefind-ui-background: #ffffff;
+    --pagefind-ui-border: var(--rule);
+    --pagefind-ui-tag: var(--paper-deep);
+    --pagefind-ui-border-radius: 6px;
+  }
+</style>

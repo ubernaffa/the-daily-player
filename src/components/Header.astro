@@ -1,0 +1,103 @@
+---
+import { PILLARS, PILLAR_IDS } from '../data/site';
+const path = Astro.url.pathname;
+---
+
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="wordmark" href="/" aria-label="The Daily Player, home">
+      <span class="the">The</span>
+      <span class="name">Daily Player</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul>
+        {
+          PILLAR_IDS.map((id) => (
+            <li>
+              <a
+                href={`/${id}/`}
+                style={`--pc:${PILLARS[id].colour}`}
+                aria-current={path.startsWith(`/${id}/`) ? 'page' : undefined}
+              >
+                {id === 'explainers' ? 'Guides' : PILLARS[id].name}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href="/search/" class="search">Search</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .masthead {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 1rem;
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    text-decoration: none;
+    font-family: var(--display);
+    line-height: 1;
+  }
+
+  .wordmark:hover {
+    color: var(--signal);
+  }
+
+  .the {
+    font-size: var(--s0);
+    font-weight: 500;
+    font-variation-settings: 'wdth' 85;
+  }
+
+  .name {
+    font-size: var(--s3);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'wdth' 75;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: var(--s-1);
+  }
+
+  nav a {
+    text-decoration: none;
+    padding-block: 0.3rem;
+    border-bottom: 3px solid transparent;
+  }
+
+  nav a:hover {
+    color: var(--signal);
+  }
+
+  nav a[aria-current='page'] {
+    border-bottom-color: var(--signal);
+  }
+
+  .search {
+    opacity: 0.75;
+  }
+</style>

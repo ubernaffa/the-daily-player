@@ -1,0 +1,304 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import Avatar from '../components/Avatar.astro';
+import { SITE, PILLARS, PILLAR_IDS, WRITERS } from '../data/site';
+import { getPublished, articleUrl, byPillar, formatDate, readingMinutes } from '../data/articles';
+
+const published = await getPublished();
+const [lead, ...rest] = published;
+const thisWeek = rest.slice(0, 6);
+const shown = new Set([lead, ...thisWeek].filter(Boolean).map((a) => a!.id));
+const issue = published.length;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: SITE.url,
+  description: SITE.description,
+  publisher: { '@type': 'Organization', name: SITE.publisher, url: SITE.publisherUrl },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE.url}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+
+<Base jsonLd={jsonLd}>
+  {
+    lead ? (
+      <section class="lead wrap" style={`--pc:${PILLARS[lead.data.pillar].colour}`} aria-labelledby="lead-title">
+        <a class="lead-art" href={articleUrl(lead)} tabindex="-1" aria-hidden="true">
+          <img
+            src={lead.data.hero.src}
+            srcset={`${lead.data.hero.src.replace(/hero\.webp$/, 'hero-800.webp')} 800w, ${lead.data.hero.src} 1600w`}
+            sizes="(max-width: 56rem) 100vw, 58vw"
+            alt=""
+            width="1600"
+            height="900"
+            fetchpriority="high"
+          />
+        </a>
+        <p class="sticker" aria-label={`Issue ${issue}, ${formatDate(lead.data.pubDate)}`}>
+          <span class="s-label">Issue</span>
+          <span class="s-num">{issue}</span>
+          <span class="s-date">
+            {lead.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' })}
+          </span>
+        </p>
+        <div class="lead-text">
+          <a class="pillar" href={`/${lead.data.pillar}/`}>
+            {PILLARS[lead.data.pillar].name}
+          </a>
+          <h1 id="lead-title">
+            <a href={articleUrl(lead)}>{lead.data.title}</a>
+          </h1>
+          <p class="dek">{lead.data.standfirst}</p>
+          <div class="by">
+            <Avatar writer={lead.data.writer} size={40} />
+            <p>
+              <a href={`/writers/${lead.data.writer}/`}>{WRITERS[lead.data.writer].name}</a>
+              <span>{readingMinutes(lead.body)} minute read</span>
+            </p>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <section class="wrap empty">
+        <h1>The first issue is on its way.</h1>
+        <p>A new piece lands every morning. Come back tomorrow, or follow along with the RSS feed.</p>
+      </section>
+    )
+  }
+
+  {
+    thisWeek.length > 0 && (
+      <section class="wrap week" aria-labelledby="week-title">
+        <h2 id="week-title">Earlier this week</h2>
+        <div class="week-grid">
+          {thisWeek.map((a) => (
+            <Card article={a} variant="row" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    PILLAR_IDS.map((id) => {
+      const list = byPillar(published, id)
+        .filter((a) => !shown.has(a.id))
+        .slice(0, 3);
+      if (list.length === 0) return null;
+      return (
+        <section class="wrap desk" style={`--pc:${PILLARS[id].colour}`} aria-labelledby={`desk-${id}`}>
+          <div class="desk-head">
+            <h2 id={`desk-${id}`}>
+              <a href={`/${id}/`}>{PILLARS[id].name}</a>
+            </h2>
+            <p>{PILLARS[id].blurb}</p>
+          </div>
+          <div class="tiles">
+            {list.map((a) => (
+              <Card article={a} />
+            ))}
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <section class="wrap how" aria-labelledby="how-title">
+    <h2 id="how-title">One good read a day, from an AI newsroom</h2>
+    <p>
+      Every morning one of our three AI columnists files a researched piece, our AI editor checks every claim
+      against its sources, and only then does it go live. <a href="/editorial-standards/">Read how we work</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .lead {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: end;
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .lead-art img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-bottom: 8px solid var(--pc);
+  }
+
+  .sticker {
+    position: absolute;
+    top: clamp(0.75rem, 3vw, 2rem);
+    left: calc(var(--gutter) * -0.25);
+    width: 7.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--signal);
+    color: var(--ink);
+    display: grid;
+    place-content: center;
+    text-align: center;
+    font-family: var(--display);
+    line-height: 1;
+    transform: rotate(-9deg);
+    box-shadow: 4px 5px 0 var(--ink);
+  }
+
+  .s-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .s-num {
+    font-weight: 800;
+    font-size: 2.8rem;
+    letter-spacing: -0.04em;
+    font-variation-settings: 'wdth' 75;
+  }
+
+  .s-date {
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  .lead-text h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(var(--s3), 4.6vw, var(--s6));
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'wdth' 80;
+    line-height: 0.98;
+  }
+
+  .lead-text h1 a {
+    text-decoration: none;
+  }
+
+  .lead-text h1 a:hover {
+    color: var(--pc);
+  }
+
+  .lead-text .dek {
+    margin-top: 1.1rem;
+    font-size: var(--s1);
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .by {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+    font-family: var(--display);
+    font-size: var(--s-1);
+    line-height: 1.3;
+  }
+
+  .by a {
+    font-weight: 700;
+    text-decoration: none;
+    display: block;
+  }
+
+  .by span {
+    color: var(--muted);
+  }
+
+  @media (max-width: 56rem) {
+    .lead {
+      grid-template-columns: 1fr;
+    }
+
+    .sticker {
+      width: 5.5rem;
+      left: 0.5rem;
+      top: 2rem;
+    }
+
+    .s-num {
+      font-size: 2rem;
+    }
+  }
+
+  .empty {
+    padding-block: 5rem;
+    max-width: 40rem;
+  }
+
+  .empty h1 {
+    font-size: var(--s5);
+  }
+
+  .empty p {
+    margin-top: 1rem;
+  }
+
+  section + section {
+    margin-top: clamp(3rem, 7vw, 5rem);
+  }
+
+  .week h2,
+  .desk h2 {
+    font-size: var(--s2);
+    font-weight: 750;
+  }
+
+  .week-grid {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    column-gap: 2rem;
+  }
+
+  .desk-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 3px solid var(--pc);
+  }
+
+  .desk-head a {
+    text-decoration: none;
+    color: var(--pc);
+  }
+
+  .desk-head p {
+    color: var(--muted);
+    font-size: var(--s-1);
+  }
+
+  .tiles {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 2.5rem 2rem;
+  }
+
+  .how {
+    max-width: var(--wrap);
+    padding: 2rem;
+    background: var(--paper-deep);
+  }
+
+  .how h2 {
+    font-size: var(--s1);
+  }
+
+  .how p {
+    margin-top: 0.6rem;
+    max-width: var(--measure);
+  }
+</style>

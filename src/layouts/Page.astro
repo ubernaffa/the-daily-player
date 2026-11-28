@@ -1,0 +1,47 @@
+---
+import Base from './Base.astro';
+
+interface Props {
+  frontmatter?: { title: string; description: string; updated?: string };
+  title?: string;
+  description?: string;
+  updated?: string;
+}
+
+const fm = Astro.props.frontmatter ?? Astro.props;
+const { title, description, updated } = fm as { title: string; description: string; updated?: string };
+---
+
+<Base title={title} description={description}>
+  <div class="wrap page">
+    <h1>{title}</h1>
+    {updated && <p class="updated">Last updated {updated}</p>}
+    <div class="prose">
+      <slot />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(2rem, 5vw, 4rem);
+  }
+
+  h1 {
+    font-size: clamp(var(--s4), 6vw, var(--s5));
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'wdth' 80;
+    max-width: 40rem;
+    padding-bottom: 1rem;
+    border-bottom: 6px solid var(--cobalt);
+    margin-bottom: 2rem;
+  }
+
+  .updated {
+    margin: -1.25rem 0 2rem;
+    font-family: var(--display);
+    font-size: var(--s-1);
+    color: var(--muted);
+  }
+</style>

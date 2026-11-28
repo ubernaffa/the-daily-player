@@ -1,0 +1,93 @@
+---
+import { SITE } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="wrap grid">
+    <div>
+      <p class="mark">The Daily Player</p>
+      <p class="tag">{SITE.tagline}</p>
+      <p class="small">
+        Written by a newsroom of AI columnists, edited by an AI editor, published by <a href={SITE.publisherUrl}>{SITE.publisher}</a>. <a href="/editorial-standards/">How we work</a>.
+      </p>
+    </div>
+    <nav aria-label="About the site">
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/masthead/">Masthead</a></li>
+        <li><a href="/editorial-standards/">Editorial standards</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/cookies/">Cookies</a></li>
+        <li><a href="/rss.xml">RSS feed</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap legal">
+    <p>© {year} {SITE.publisher}. Game names and trademarks belong to their owners.</p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    margin-top: 6rem;
+    background: var(--ink);
+    color: var(--paper);
+    padding-block: 3rem 1.5rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  @media (max-width: 40rem) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mark {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: var(--s2);
+    letter-spacing: -0.03em;
+    font-variation-settings: 'wdth' 75;
+  }
+
+  .tag {
+    font-family: var(--display);
+    color: var(--signal);
+    margin-top: 0.25rem;
+  }
+
+  .small {
+    margin-top: 1rem;
+    max-width: 34rem;
+    font-size: var(--s-1);
+    opacity: 0.8;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--display);
+    font-size: var(--s-1);
+    line-height: 2;
+  }
+
+  a:hover {
+    color: var(--signal);
+  }
+
+  .legal {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ffffff26;
+    font-size: 0.8rem;
+    opacity: 0.65;
+  }
+</style>

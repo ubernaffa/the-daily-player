@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found" description="This page does not exist." noindex>
+  <div class="wrap page">
+    <p class="code" aria-hidden="true">404</p>
+    <h1>Game over for this link.</h1>
+    <p>The page you were after does not exist, or it has moved. <a href="/">Go to today's read</a> or <a href="/search/">search the archive</a>.</p>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: 4rem;
+    max-width: 40rem;
+  }
+
+  .code {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 8rem;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--signal);
+    -webkit-text-stroke: 3px var(--ink);
+  }
+
+  h1 {
+    font-size: var(--s4);
+    margin-top: 1rem;
+  }
+
+  p:last-child {
+    margin-top: 1rem;
+  }
+</style>

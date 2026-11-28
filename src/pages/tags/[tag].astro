@@ -1,0 +1,26 @@
+---
+import ListPage from '../../components/ListPage.astro';
+import { getPublished, slugifyTag, type Article } from '../../data/articles';
+
+export async function getStaticPaths() {
+  const published = await getPublished();
+  const tags = new Map<string, { name: string; articles: Article[] }>();
+  for (const a of published) {
+    for (const name of a.data.tags) {
+      const slug = slugifyTag(name);
+      if (!tags.has(slug)) tags.set(slug, { name, articles: [] });
+      tags.get(slug)!.articles.push(a);
+    }
+  }
+  return [...tags].map(([tag, value]) => ({ params: { tag }, props: value }));
+}
+
+const { name, articles } = Astro.props;
+---
+
+<ListPage
+  title={name}
+  intro={`Everything we have published about ${name}, newest first.`}
+  articles={articles}
+  colour="var(--cobalt)"
+/>

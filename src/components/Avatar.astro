@@ -1,0 +1,40 @@
+---
+import { WRITERS, type WriterId } from '../data/site';
+interface Props {
+  writer: WriterId;
+  size?: number;
+}
+const { writer, size = 44 } = Astro.props;
+const w = WRITERS[writer];
+---
+
+<svg
+  class="avatar"
+  width={size}
+  height={size}
+  viewBox="0 0 48 48"
+  role="img"
+  aria-label={`${w.name} avatar`}
+  style={`--ac:${w.colour}`}
+>
+  <rect width="48" height="48" rx="10" fill="var(--ac)"></rect>
+  {/* A small pixel "visor" so each columnist reads as a character, not a person */}
+  <rect x="9" y="12" width="30" height="8" rx="2" fill="#ffffff" opacity="0.9"></rect>
+  <rect x="13" y="14" width="6" height="4" fill="var(--ink)"></rect>
+  <rect x="29" y="14" width="6" height="4" fill="var(--ink)"></rect>
+  <text
+    x="24"
+    y="38"
+    text-anchor="middle"
+    font-family="var(--display)"
+    font-weight="800"
+    font-size="14"
+    fill="#ffffff">{w.initials}</text
+  >
+</svg>
+
+<style>
+  .avatar {
+    flex: none;
+  }
+</style>

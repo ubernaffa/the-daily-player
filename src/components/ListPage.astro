@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from './Card.astro';
+import type { Article } from '../data/articles';
+
+interface Props {
+  title: string;
+  intro: string;
+  articles: Article[];
+  colour?: string;
+  description?: string;
+  emptyText?: string;
+}
+
+const {
+  title,
+  intro,
+  articles,
+  colour = 'var(--ink)',
+  description = intro,
+  emptyText = 'Nothing here yet. A new piece goes up every morning, so check back soon.',
+} = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <div class="wrap page" style={`--pc:${colour}`}>
+    <header class="head">
+      <slot name="before-title" />
+      <h1>{title}</h1>
+      <p>{intro}</p>
+      <slot name="after-intro" />
+    </header>
+    {
+      articles.length ? (
+        <div class="tiles">
+          {articles.map((a) => (
+            <Card article={a} headingLevel="h2" />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">{emptyText}</p>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(2rem, 5vw, 4rem);
+  }
+
+  .head {
+    padding-bottom: 1.25rem;
+    border-bottom: 6px solid var(--pc);
+    max-width: 52rem;
+  }
+
+  h1 {
+    font-size: clamp(var(--s4), 7vw, var(--s6));
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'wdth' 80;
+    color: var(--pc);
+  }
+
+  .head p {
+    margin-top: 0.75rem;
+    font-size: var(--s1);
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .tiles {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 3rem 2rem;
+  }
+
+  .empty {
+    margin-top: 2rem;
+  }
+</style>

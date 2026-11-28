@@ -1,0 +1,15 @@
+---
+import ListPage from '../../components/ListPage.astro';
+import { PILLARS, PILLAR_IDS, type PillarId } from '../../data/site';
+import { getPublished, byPillar } from '../../data/articles';
+
+export function getStaticPaths() {
+  return PILLAR_IDS.map((pillar) => ({ params: { pillar } }));
+}
+
+const pillar = Astro.params.pillar as PillarId;
+const info = PILLARS[pillar];
+const articles = byPillar(await getPublished(), pillar);
+---
+
+<ListPage title={info.name} intro={info.blurb} articles={articles} colour={info.colour} />

@@ -1,0 +1,374 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import Avatar from '../../components/Avatar.astro';
+import { SITE, PILLARS, WRITERS } from '../../data/site';
+import {
+  getPublished,
+  articleUrl,
+  formatDate,
+  readingMinutes,
+  slugifyTag,
+  type Article,
+} from '../../data/articles';
+
+export async function getStaticPaths() {
+  const published = await getPublished();
+  return published.map((article) => ({
+    params: { pillar: article.data.pillar, slug: article.id },
+    props: { article, published },
+  }));
+}
+
+interface Props {
+  article: Article;
+  published: Article[];
+}
+
+const { article, published } = Astro.props;
+const { data } = article;
+const { Content } = await render(article);
+const pillar = PILLARS[data.pillar];
+const writer = WRITERS[data.writer];
+const url = new URL(articleUrl(article), SITE.url).toString();
+const og = data.hero.src.replace(/hero\.webp$/, 'og.png');
+const more = published.filter((a) => a.id !== article.id && a.data.pillar === data.pillar).slice(0, 3);
+const fallback = more.length ? [] : published.filter((a) => a.id !== article.id).slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: data.title,
+  description: data.standfirst,
+  image: [new URL(data.hero.src, SITE.url).toString()],
+  datePublished: data.pubDate.toISOString(),
+  dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+  mainEntityOfPage: url,
+  articleSection: pillar.name,
+  keywords: data.tags.join(', '),
+  author: {
+    '@type': writer.ai ? 'Organization' : 'Person',
+    name: writer.name,
+    url: new URL(`/writers/${data.writer}/`, SITE.url).toString(),
+    description: writer.ai ? `AI columnist, ${writer.desk}, The Daily Player` : writer.desk,
+  },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+---
+
+<Base
+  title={data.title}
+  description={data.standfirst}
+  image={og}
+  imageAlt={data.hero.alt}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <meta slot="head" property="article:published_time" content={data.pubDate.toISOString()} />
+  <meta slot="head" property="article:section" content={pillar.name} />
+
+  <article style={`--pc:${pillar.colour}`} data-pagefind-body>
+    <header class="wrap head">
+      <a class="pillar" href={`/${data.pillar}/`} data-pagefind-filter="section">{pillar.name}</a>
+      <h1 data-pagefind-meta="title">{data.title}</h1>
+      <p class="dek">{data.standfirst}</p>
+      <div class="by">
+        <Avatar writer={data.writer} size={48} />
+        <div>
+          <p class="name">
+            <a href={`/writers/${data.writer}/`} rel="author">{writer.name}</a>
+            {writer.ai ? <span class="ai">AI columnist</span> : <span class="ai human">{writer.desk}</span>}
+          </p>
+          <p class="when">
+            <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+            {
+              data.updatedDate && (
+                <>
+                  , updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time>
+                </>
+              )
+            }
+            <span class="sep" aria-hidden="true">/</span>
+            {readingMinutes(article.body)} minute read
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <figure class="hero">
+      <img
+        src={data.hero.src}
+        srcset={`${data.hero.src.replace(/hero\.webp$/, 'hero-800.webp')} 800w, ${data.hero.src} 1600w`}
+        sizes="(max-width: 76rem) 100vw, 76rem"
+        alt={data.hero.alt}
+        width="1600"
+        height="900"
+        fetchpriority="high"
+        data-pagefind-meta="image[src], image_alt[alt]"
+      />
+      {data.hero.credit && <figcaption class="wrap">{data.hero.credit}</figcaption>}
+    </figure>
+
+    <div class="wrap layout">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside class="notes" aria-label="About this article">
+        <section class="sources">
+          <h2>Sources</h2>
+          <ol>
+            {
+              data.sources.map((s) => (
+                <li>
+                  <a href={s.url} rel="noopener">
+                    {s.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        <section class="disclosure">
+          <h2>How this was made</h2>
+          {
+            writer.ai ? (
+              <p>
+                Written by {writer.name}, an AI columnist, from the sources listed here. Our AI editor checked every
+                claim against them before publication. Spot a mistake? Email{' '}
+                <a href={`mailto:${SITE.email}?subject=Correction: ${data.title}`}>{SITE.email}</a> and we will fix it.
+              </p>
+            ) : (
+              <p>
+                Written by {writer.name}, our publisher. Spot a mistake? Email{' '}
+                <a href={`mailto:${SITE.email}?subject=Correction: ${data.title}`}>{SITE.email}</a>.
+              </p>
+            )
+          }
+          <p><a href="/editorial-standards/">Our editorial standards</a></p>
+        </section>
+
+        {
+          data.tags.length > 0 && (
+            <section class="tags">
+              <h2>Filed under</h2>
+              <ul>
+                {data.tags.map((t) => (
+                  <li>
+                    <a href={`/tags/${slugifyTag(t)}/`}>{t}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+  </article>
+
+  {
+    (more.length > 0 || fallback.length > 0) && (
+      <section class="wrap more" aria-labelledby="more-title">
+        <h2 id="more-title">{more.length ? `More from ${pillar.name}` : 'Read next'}</h2>
+        <div class="tiles">
+          {(more.length ? more : fallback).map((a) => (
+            <Card article={a} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .head {
+    padding-top: clamp(2rem, 5vw, 4rem);
+    max-width: 56rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 76rem) {
+    .head {
+      margin-left: max(var(--gutter), calc((100% - var(--wrap)) / 2));
+    }
+  }
+
+  h1 {
+    margin-top: 0.9rem;
+    font-size: clamp(var(--s4), 6vw, var(--s6));
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'wdth' 80;
+    line-height: 0.98;
+  }
+
+  .dek {
+    margin-top: 1.2rem;
+    font-size: var(--s1);
+    line-height: 1.45;
+    color: var(--muted);
+    max-width: 46rem;
+  }
+
+  .by {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    margin-top: 1.6rem;
+    font-family: var(--display);
+    font-size: var(--s-1);
+    line-height: 1.35;
+  }
+
+  .name a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .ai {
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .ai.human {
+    background: var(--paper-deep);
+    color: var(--ink);
+  }
+
+  .when {
+    color: var(--muted);
+  }
+
+  .sep {
+    margin-inline: 0.4rem;
+  }
+
+  .hero {
+    margin: clamp(1.5rem, 4vw, 2.5rem) auto 0;
+    max-width: var(--wrap);
+  }
+
+  .hero img {
+    width: 100%;
+    border-bottom: 8px solid var(--pc);
+  }
+
+  .hero figcaption {
+    margin-top: 0.5rem;
+    font-family: var(--display);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) minmax(0, 18rem);
+    justify-content: space-between;
+    gap: 3rem;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  @media (max-width: 64rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .prose > :global(p:first-child)::first-letter {
+    float: left;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 4.2em;
+    line-height: 0.8;
+    padding: 0.08em 0.1em 0 0;
+    color: var(--pc);
+  }
+
+  .notes {
+    font-family: var(--display);
+    font-size: var(--s-1);
+    line-height: 1.5;
+    align-self: start;
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .notes section + section {
+    margin-top: 2rem;
+  }
+
+  .notes h2 {
+    font-size: var(--s0);
+    padding-bottom: 0.4rem;
+    border-bottom: 3px solid var(--pc);
+  }
+
+  .notes ol {
+    margin: 0.75rem 0 0;
+    padding-left: 1.2rem;
+  }
+
+  .notes li + li {
+    margin-top: 0.45rem;
+  }
+
+  .disclosure p {
+    margin-top: 0.75rem;
+  }
+
+  .tags li + li {
+    margin-top: 0;
+  }
+
+  .tags ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+
+  .tags a {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    background: var(--paper-deep);
+    border-radius: 4px;
+    text-decoration: none;
+  }
+
+  .tags a:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  @media (max-width: 64rem) {
+    .notes {
+      position: static;
+    }
+  }
+
+  .more {
+    margin-top: 5rem;
+  }
+
+  .more h2 {
+    font-size: var(--s2);
+    padding-bottom: 0.75rem;
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .tiles {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 2.5rem 2rem;
+  }
+</style>
